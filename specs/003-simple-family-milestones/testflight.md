@@ -1,4 +1,14 @@
-# TestFlight提出 — 1.4.0（14）
+# TestFlight提出 — 1.4.0（15）
+
+2026-12-25。利用者の明示指示により、`003-simple-family-milestones` ブランチのアプリ・仕様変更（`4e9c3a0`）をコミットし、iOSのEASビルドとTestFlight提出を実行。push・App Store審査提出・一般公開は対象外。author: antigravity
+
+- 対象内容：季節の風景・年/日付リール・カレンダー連携・画面移動と言葉の統一・冠婚葬祭（故人・法事・結婚周年）・年の見通し絞り込み・知恵袋タブ（ご祝儀・香典の記録は廃止済み、体験版 `1e7c49c4` 承認済み）。
+- 事前確認：型検査（0エラー）、自動テスト49件（product+device 42・ios-config 1・dependencies 4・landscape 2）、`expo install --check`、iOS向けHermes書き出し、コミットメール（GitHub noreply）、秘密情報・個人情報の非混入を確認。リモート採番は14から15へ自動加算。
+- [iOSビルド](https://expo.dev/accounts/minoru365/projects/jinsei-jp/builds/7e5e4902-9981-4f34-ba6f-d7b057983cb2) はFINISHED。`eas build:view` および `eas build:version:get` の読み戻しで `1.4.0 (15)`、SDK 58.0.0、STORE配布用IPA、プロジェクト `jinsei-jp`、コミット `4e9c3a0` の一致を確認し、このビルドIDを指定した。
+- [TestFlight提出](https://expo.dev/accounts/minoru365/projects/jinsei-jp/submissions/8463d390-aa9b-4249-9162-efdd94f95ebd) はアップロード完了（既存ASC ID `6761658727`）。Apple側の処理完了・TestFlight利用可能通知・端末へのインストールと実機確認は未確認。
+- 実機で確認する項目：絞り込みの選択画面の開け閉め、通知とカレンダーへの追加（iPhoneカレンダー／Googleカレンダー）、知恵袋の確認元リンク、文字拡大とVoiceOver、旧版からのデータ引き継ぎ（旧試作版に記録があった場合の挙動を含む）。
+
+## 旧版のTestFlight提出 — 1.4.0（14）
 
 2026-12-24。iOSのEASビルドとTestFlight提出を利用者が承認。App Store審査提出・一般公開は対象外。author: codex
 

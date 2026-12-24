@@ -140,3 +140,4 @@ plan.mdの事前チェックに対して、対象ファイル範囲、失敗時�
 - 体験版 `output/playwright/jinsei-demo-tabs.html`（sha256先頭 `1e7c49c4`）：操作25通りがPASS（うち1通りは検証台本のボタン名を直して再実行）。変わった画面（追加・知恵袋の6条件、設定の上半分、メンバー削除の確認）とホーム・選択画面を目視。ほかの画像はこの版では見直していない。
 - 未確認：iPhone実機、VoiceOver、実際の高齢者による操作、古い記録が入った端末での実際の更新。TestFlightビルドは未実施。
 - 利用者レビュー：2026-12-25、上記の体験版（`1e7c49c4`）を承認。
+- TestFlight提出（2026-12-25）：`4e9c3a0` をコミットし、`1.4.0 (15)` をEASビルド（FINISHED）およびApp Store Connectへアップロード済み（詳細は [testflight.md](testflight.md)）。Apple側処理・TestFlight配信可能・iPhone実機確認は未確認。push・App Store一般公開は未実施。
