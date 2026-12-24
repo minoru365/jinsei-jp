@@ -1,5 +1,6 @@
 // src/utils/events.ts
 
+import { addDays, addMonths, annualDate, dateString } from './dates';
 export type Sex = 'male' | 'female' | 'unknown';
 export type FilterKey = 'kids' | 'school' | 'adult' | 'longevity';
 
@@ -10,6 +11,8 @@ export interface LifeEvent {
   filter: FilterKey;
   tag:    string;
   color:  string;
+  precision?: 'exact' | 'approximate' | 'year';
+  date?: string;
 }
 
 export function buildAllEvents(birthDate: Date, sex: Sex): LifeEvent[] {
@@ -25,19 +28,24 @@ export function buildAllEvents(birthDate: Date, sex: Sex): LifeEvent[] {
   const ev: LifeEvent[] = [];
 
   // ── 子ども ──────────────────────────────────────────────────
-  ev.push({ label:'お七夜',                 year:y,   note:'誕生から7日目・命名のお祝い',                          filter:'kids', tag:'🍼', color:'#6ee7b7' });
-  ev.push({ label:'お宮参り',               year:y,   note:isMale?'男の子: 生後31〜32日目':isFemale?'女の子: 生後32〜33日目':'男の子: 生後31〜32日目 / 女の子: 生後32〜33日目', filter:'kids', tag:'⛩', color:'#6ee7b7' });
-  ev.push({ label:'お食い初め（百日祝い）', year:y,   note:'生後100〜120日頃、一生食べ物に困らないよう願う',      filter:'kids', tag:'🍚', color:'#6ee7b7' });
-  ev.push({ label:'ハーフバースデー',       year:y,   note:'生後6ヶ月のお祝い',                                   filter:'kids', tag:'🎀', color:'#6ee7b7' });
-  ev.push({ label:'初節句',  year:m<=(isMale?4:isFemale?2:3)?y:y+1, note:isMale?'端午の節句（5月5日）':isFemale?'桃の節句（3月3日）':'男の子: 端午の節句（5月5日）/ 女の子: 桃の節句（3月3日）', filter:'kids', tag:'🎎', color:'#6ee7b7' });
-  ev.push({ label:'1歳誕生日（一升餅）',   year:y+1, note:'一升餅を背負わせて健やかな成長を願う',                filter:'kids', tag:'🎂', color:'#6ee7b7' });
+  const approximate = (label: string, date: Date, note: string) => ev.push({ label, year: date.getFullYear(), date: dateString(date), precision: 'approximate', note, filter: 'kids', tag: '', color: '#6ee7b7' });
+  approximate('お七夜', addDays(birthDate, 6), '出生当日を1日目とした7日目の目安。命名のお祝い。');
+  approximate('お宮参り', addDays(birthDate, isFemale ? 32 : 31), '生後約1か月の目安。地域の慣習や体調に合わせて日程を調整します。');
+  approximate('お食い初め（百日祝い）', addDays(birthDate, 100), '生後100〜120日頃の目安。一生食べ物に困らないよう願うお祝い。');
+  approximate('ハーフバースデー', addMonths(birthDate, 6), '生後6か月の目安。月末生まれは対象月の末日として表示します。');
+  for (const month of isMale ? [5] : isFemale ? [3] : [3, 5]) {
+    let date = new Date(y, month - 1, month === 3 ? 3 : 5);
+    if (date <= birthDate) date = new Date(y + 1, month - 1, month === 3 ? 3 : 5);
+    approximate(`初節句（${month === 3 ? '桃' : '端午'}の節句）`, date, '初めて迎える節句の目安。誕生直後の場合は翌年など、ご家庭の慣習に合わせます。');
+  }
+  approximate('1歳誕生日（一升餅）', annualDate(dateString(birthDate), y + 1), '一升餅などを用いた1歳のお祝い。実施日はご家庭で調整します。');
 
   if (isMale || both) {
-    ev.push({ label:'七五三 3歳（男）', year:y+3+(lateNov?1:0), note:'髪置きの儀 11/15ごろ', filter:'kids', tag:'🎎', color:'#fb923c' });
+    ev.push({ label:'七五三 3歳', year:y+3+(lateNov?1:0), note:'満3歳で迎える11月頃の目安。数え年で祝う地域もあります。', filter:'kids', tag:'🎎', color:'#fb923c' });
     ev.push({ label:'七五三 5歳（男）', year:y+5+(lateNov?1:0), note:'袴着の儀 11/15ごろ',   filter:'kids', tag:'👘', color:'#fb923c' });
   }
   if (isFemale || both) {
-    ev.push({ label:'七五三 3歳（女）', year:y+3+(lateNov?1:0), note:'髪置きの儀 11/15ごろ', filter:'kids', tag:'🎎', color:'#fb923c' });
+    if (!both) ev.push({ label:'七五三 3歳', year:y+3+(lateNov?1:0), note:'満3歳で迎える11月頃の目安。数え年で祝う地域もあります。', filter:'kids', tag:'🎎', color:'#fb923c' });
     ev.push({ label:'七五三 7歳（女）', year:y+7+(lateNov?1:0), note:'帯解きの儀 11/15ごろ',  filter:'kids', tag:'👗', color:'#fb923c' });
   }
 
@@ -50,15 +58,15 @@ export function buildAllEvents(birthDate: Date, sex: Sex): LifeEvent[] {
   ev.push({ label:'大学 卒業（目安）',   year:sb+22, note:'22歳',        filter:'school', tag:'🎓', color:'#a78bfa' });
 
   // ── 成人・節目 ───────────────────────────────────────────────
-  ev.push({ label:'原付免許取得可能（16歳）',       year:y+16, note:'原動機付自転車（50cc以下）',              filter:'adult', tag:'🛵', color:'#60a5fa' });
-  ev.push({ label:'普通自動車免許取得可能（18歳）', year:y+18, note:'AT・MT限定含む。合宿・通学で取得可能',    filter:'adult', tag:'🚗', color:'#60a5fa' });
-  ev.push({ label:'選挙権（18歳）',                 year:y+18, note:'衆議院・参議院・地方選挙の投票権',         filter:'adult', tag:'🗳', color:'#60a5fa' });
-  ev.push({ label:'成人（18歳）',                   year:y+18, note:'2022年より18歳が法的成人。成人式は多くの自治体で20歳対象',  filter:'adult', tag:'🎊', color:'#60a5fa' });
-  ev.push({ label:'成人式（20歳）',                 year:sb+20, note:'法的成人は18歳だが、式典は多くの自治体で20歳を対象に実施', filter:'adult', tag:'👘', color:'#60a5fa' });
-  ev.push({ label:'中型自動車免許取得可能（20歳）', year:y+20, note:'車両総重量11t未満。普通免許取得後2年以上', filter:'adult', tag:'🚛', color:'#60a5fa' });
-  ev.push({ label:'大型自動車免許取得可能（21歳）', year:y+21, note:'トラック・バス等。普通免許取得後3年以上',  filter:'adult', tag:'🚌', color:'#60a5fa' });
-  ev.push({ label:'被選挙権 地方議会・衆議院・市区町村長（25歳）', year:y+25, note:'地方議会議員・衆議院議員・市区町村長への立候補が可能', filter:'adult', tag:'🏛', color:'#60a5fa' });
-  ev.push({ label:'被選挙権 参議院・都道府県知事（30歳）',         year:y+30, note:'参議院議員・都道府県知事への立候補が可能',             filter:'adult', tag:'🏛', color:'#60a5fa' });
+  ev.push({ label:'原付免許の年齢目安（16歳）', year:y+16, note:'現在の一般的な受験年齢の目安。車両区分や必要な条件は警察の案内で確認してください。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'普通自動車免許の年齢目安（18歳）', year:y+18, note:'現在の一般的な免許取得年齢の目安。試験・教習などの条件があります。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'選挙権の年齢目安（18歳）', year:y+18, note:'現在の制度の年齢目安。国籍・住所などの要件があり、過去年の権利を判定するものではありません。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'18歳の節目（現在の成年年齢）', year:y+18, note:'成年年齢は2022年4月から18歳。過去年には当時の制度が適用されます。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'二十歳の式典（目安）', year:sb+20, note:'同学年が20歳になる年度の翌年を目安に表示。対象年齢・開催日は自治体により異なります。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'中型自動車免許の年齢目安（20歳）', year:y+20, note:'一般要件では20歳・普通免許等2年以上。19歳・1年以上に緩和される特例もあります。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'大型自動車免許の年齢目安（21歳）', year:y+21, note:'一般要件では21歳・普通免許等3年以上。19歳・1年以上に緩和される特例もあります。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'被選挙権の年齢目安（25歳）', year:y+25, note:'現在の衆議院・地方議会・市区町村長などの年齢目安。国籍・住所など別の要件があります。', filter:'adult', tag:'', color:'#60a5fa' });
+  ev.push({ label:'被選挙権の年齢目安（30歳）', year:y+30, note:'現在の参議院・都道府県知事の年齢目安。国籍など別の要件があります。', filter:'adult', tag:'', color:'#60a5fa' });
 
   if (isMale || both) {
     ev.push({ label:'厄年 前厄（男・23歳）', year:y+23, note:'男性 25歳前厄（数え24歳）', filter:'adult', tag:'⚠️', color:'#60a5fa' });
@@ -82,7 +90,7 @@ export function buildAllEvents(birthDate: Date, sex: Sex): LifeEvent[] {
     ev.push({ label:'厄年 本厄（女・36歳）', year:y+36, note:'女性 37歳本厄（数え37歳）',  filter:'adult', tag:'⚠️', color:'#60a5fa' });
     ev.push({ label:'厄年 後厄（女・37歳）', year:y+37, note:'女性 37歳後厄（数え38歳）',  filter:'adult', tag:'⚠️', color:'#60a5fa' });
   }
-  ev.push({ label:'年金受給開始（目安）', year:y+65, note:'65歳（繰上・繰下により変動）', filter:'adult', tag:'💴', color:'#60a5fa' });
+  ev.push({ label:'年金受給開始（目安）', year:y+65, note:'原則65歳、受給資格期間10年以上などの条件があります。繰上げ・繰下げ等により変わります。', filter:'adult', tag:'', color:'#60a5fa' });
 
   // ── 長寿 ────────────────────────────────────────────────────
   const longevity: Array<{ label: string; year: number; note: string }> = [
@@ -103,5 +111,6 @@ export function buildAllEvents(birthDate: Date, sex: Sex): LifeEvent[] {
   const seen = new Set<string>();
   return ev
     .filter(e => { const k = `${e.label}${e.year}`; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map(e => ({ ...e, precision: e.precision ?? 'year' as const }))
     .sort((a, b) => a.year - b.year);
 }

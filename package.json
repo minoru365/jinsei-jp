@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
+    "test:ios-config": "node --test scripts/ios-local-notifications.test.cjs",
+    "test:product": "node --test scripts/product.test.cjs scripts/device.test.cjs",
     "test:dependencies": "node --test scripts/security-dependencies.test.cjs",
     "start": "expo start",
     "android": "expo start --android",
@@ -10,41 +12,28 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@astryxdesign/react-native": "0.7.35-canary.g9f5316e",
+    "@astryxdesign/react-native-expo": "0.7.35-canary.g9f5316e",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "@react-native-community/datetimepicker": "8.4.4",
-    "expo": "~54.0.38",
-    "expo-linking": "~8.0.12",
-    "expo-router": "~6.0.23",
-    "expo-status-bar": "~3.0.9",
-    "react": "19.1.0",
-    "react-native": "0.81.5",
-    "react-native-safe-area-context": "~5.6.0",
-    "react-native-screens": "~4.16.0",
-    "expo-constants": "~18.0.14"
+    "expo": "~58.1.5",
+    "expo-calendar": "~58.0.8",
+    "expo-constants": "~58.0.16",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-linking": "~58.0.18",
+    "expo-notifications": "~58.1.12",
+    "expo-router": "~58.1.2",
+    "expo-sharing": "~58.0.25",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
-    "typescript": "~5.9.2"
-  },
-  "overrides": {
-    "expo-router": "$expo-router",
-    "@expo/metro-config": {
-      "postcss": "8.5.31"
-    },
-    "metro": "0.83.8",
-    "metro-babel-transformer": "0.83.8",
-    "metro-cache": "0.83.8",
-    "metro-cache-key": "0.83.8",
-    "metro-config": "0.83.8",
-    "metro-core": "0.83.8",
-    "metro-file-map": "0.83.8",
-    "metro-minify-terser": "0.83.8",
-    "metro-resolver": "0.83.8",
-    "metro-runtime": "0.83.8",
-    "metro-source-map": "0.83.8",
-    "metro-symbolicate": "0.83.8",
-    "metro-transform-plugins": "0.83.8",
-    "metro-transform-worker": "0.83.8"
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
   },
   "private": true
 }

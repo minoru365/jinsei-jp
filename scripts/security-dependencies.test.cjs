@@ -14,7 +14,7 @@ test('Metro reads PNG buffers through its patched image parser', () => {
   assert.equal(getAssetSize('txt', Buffer.from('text'), 'fixture.txt'), null);
 });
 
-test('Expo Metro PostCSS override retains parsing and transformation APIs', async () => {
+test('Expo Metro PostCSS retains parsing and transformation APIs', async () => {
   const postcss = fromPackage('@expo/metro-config')('postcss');
   const result = await postcss([{
     postcssPlugin: 'compatibility-fixture',
@@ -25,8 +25,9 @@ test('Expo Metro PostCSS override retains parsing and transformation APIs', asyn
 });
 
 test('Expo Router query serialization preserves encoded route parameters', () => {
-  const query = fromPackage('expo-router')('query-string');
-  assert.equal(query.stringify({ name: '日本語', percent: '%FF' }, { sort: false }),
+  const routerRoot = path.dirname(require.resolve('expo-router/package.json'));
+  const { stringifySearchParams } = require(path.join(routerRoot, 'build/utils/queryParams.js'));
+  assert.equal(stringifySearchParams({ name: '日本語', percent: '%FF' }),
     'name=%E6%97%A5%E6%9C%AC%E8%AA%9E&percent=%25FF');
 });
 

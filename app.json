@@ -2,10 +2,10 @@
   "expo": {
     "name": "人生.jp",
     "slug": "jinsei-jp",
-    "version": "1.2.1",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -15,7 +15,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "jp.jinsei.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -23,11 +24,19 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f0e17"
       },
-      "package": "jp.jinsei.app"
+      "package": "jp.jinsei.app",
+      "blockedPermissions": ["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]
     },
     "plugins": [
       "expo-router",
-      "@react-native-community/datetimepicker"
+      ["@astryxdesign/react-native-expo", { "capabilities": [] }],
+      "./plugins/withLocalNotifications",
+      ["expo-calendar", {
+        "writeOnlyAccess": true,
+        "calendarPermission": "選んだ節目を、予定の作成画面からカレンダーに追加するために使います。",
+        "writeOnlyCalendarPermission": "選んだ節目を、予定の作成画面からカレンダーに追加するために使います。",
+        "remindersPermission": "人生.jpはリマインダーを使いません。"
+      }]
     ],
     "scheme": "jinsei-jp",
     "extra": {
