@@ -18,6 +18,8 @@ const ceremoniesUtil = require('../src/utils/ceremonies.ts');
 const guideUtil = require('../src/utils/ceremonyGuide.ts');
 const guide = require('../src/utils/guide.ts');
 const category = require('../src/utils/eventCategory.ts');
+const appearance = require('../src/utils/appearance.ts');
+const { STORAGE_KEY } = require('../src/utils/localStore.ts');
 const person = { id: 'a', name: '架空の人', dob: '2020-12-29', sex: 'unknown' };
 const data = (people = [person]) => ({ version: 1, people, anniversaries: [], reminder: 'off' });
 const fake = (raw = JSON.stringify([person])) => ({ raw, calls: 0, fail: false,
@@ -395,4 +397,70 @@ test('event details lead to the matching guide topics', () => {
   assert.deepEqual(lead('四十九日（忌明け）', 'memorial', 'memorial'), ['memorial', 'afterDeath']);
   assert.deepEqual(lead('一周忌', 'memorial', 'memorial'), ['memorial']);
   assert.deepEqual(lead('30歳の誕生日', undefined, 'birthday'), []);
+});
+
+test('appearance preferences fall back safely, stay isolated from family storage, and serialize rapid saves', async () => {
+  assert.notEqual(appearance.APPEARANCE_KEY, STORAGE_KEY);
+  assert.deepEqual(appearance.decodeAppearance(null), appearance.DEFAULT_APPEARANCE);
+  assert.deepEqual(appearance.decodeAppearance('{broken'), appearance.DEFAULT_APPEARANCE);
+  assert.deepEqual(appearance.decodeAppearance('x'.repeat(1001)), appearance.DEFAULT_APPEARANCE);
+  assert.deepEqual(appearance.decodeAppearance(JSON.stringify({ mode: 'neon', theme: 'gothic', extra: 1 })), appearance.DEFAULT_APPEARANCE);
+  assert.deepEqual(appearance.decodeAppearance(JSON.stringify({ mode: 'dark', theme: 'butter', extra: 1 })), { mode: 'dark', theme: 'butter' });
+
+  const keys = [];
+  const io = {
+    raw: null, failRead: false, failWrite: false, writes: [],
+    async getItem(k) { keys.push(k); if (this.failRead) throw Error('read'); return this.raw; },
+    async setItem(k, v) {
+      keys.push(k);
+      await new Promise(r => setTimeout(r, this.writes.length === 0 ? 15 : 1));
+      if (this.failWrite) throw Error('write');
+      this.writes.push(v); this.raw = v;
+    },
+  };
+  const store = new appearance.AppearanceStore(io);
+  assert.deepEqual(await store.load(), appearance.DEFAULT_APPEARANCE);
+  assert.equal(io.writes.length, 0);
+
+  io.failRead = true;
+  assert.deepEqual(await store.load(), appearance.DEFAULT_APPEARANCE);
+  io.failRead = false;
+
+  const [ok1, ok2] = await Promise.all([
+    store.save({ mode: 'light', theme: 'stone' }),
+    store.save({ mode: 'dark', theme: 'chocolate' }),
+  ]);
+  assert.equal(ok1, true); assert.equal(ok2, true);
+  assert.deepEqual(await store.load(), { mode: 'dark', theme: 'chocolate' });
+  assert.ok(keys.every(k => k === appearance.APPEARANCE_KEY));
+
+  io.failWrite = true;
+  assert.equal(await store.save({ mode: 'light', theme: 'butter' }), false);
+  io.failWrite = false;
+  assert.deepEqual(await store.load(), { mode: 'dark', theme: 'chocolate' });
+});
+
+test('all offered color themes meet WCAG AA contrast in both light and dark modes', () => {
+  const lum = hex => {
+    const rgb = [0, 2, 4].map(i => parseInt(hex.slice(1 + i, 3 + i), 16) / 255)
+      .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const pairs = [
+    ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text', 'tint', 4.5],
+    ['muted', 'bg', 4.5], ['muted', 'surface', 4.5], ['muted', 'tint', 4.5],
+    ['accent', 'bg', 4.5], ['accent', 'surface', 4.5], ['accent', 'tint', 4.5],
+    ['onAccent', 'accent', 4.5], ['danger', 'bg', 4.5], ['danger', 'surface', 4.5],
+    ['control', 'surface', 3.0],
+  ];
+  for (const { key } of appearance.COLOR_THEMES) {
+    for (const scheme of ['light', 'dark']) {
+      const p = appearance.palette(scheme, key);
+      assert.notEqual(p.bg, p.surface, `${key}/${scheme} bg equals surface`);
+      for (const [fg, bg, min] of pairs) {
+        assert.ok(ratio(p[fg], p[bg]) >= min, `${key}/${scheme} ${fg}/${bg} below ${min}`);
+      }
+    }
+  }
 });

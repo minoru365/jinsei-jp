@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Heading, useTheme, useUI } from './Design';
 import { categorySummary, EVENT_CATEGORIES, EventCategory, normalizeCategories } from '../utils/eventCategory';
 
@@ -17,6 +18,7 @@ function CheckRow({ label, checked, onPress }: { label: string; checked: boolean
 /** One button until it is needed; the choices live in a sheet and apply only on 決定. */
 export function CategoryFilter({ value, onChange }: { value: EventCategory[]; onChange: (next: EventCategory[]) => void }) {
   const c = useTheme();
+  const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const stacked = width / fontScale < 300;
   const [open, setOpen] = useState(false);
@@ -36,7 +38,7 @@ export function CategoryFilter({ value, onChange }: { value: EventCategory[]; on
             <CheckRow label="すべて" checked={normalizeCategories(draft).length === 0} onPress={() => setDraft([])} />
             {EVENT_CATEGORIES.map(({ key, label }) => <CheckRow key={key} label={label} checked={draft.includes(key)} onPress={() => toggle(key)} />)}
           </ScrollView>
-          <View style={{ flexDirection: stacked ? 'column-reverse' : 'row', gap: 12, paddingHorizontal: 22, paddingTop: 12, paddingBottom: 36, borderTopWidth: 1, borderTopColor: c.border }}>
+          <View style={{ flexDirection: stacked ? 'column-reverse' : 'row', gap: 12, paddingHorizontal: 22, paddingTop: 12, paddingBottom: Math.max(36, insets.bottom + 12), borderTopWidth: 1, borderTopColor: c.border }}>
             <View style={stacked ? undefined : { flex: 1 }}><Button maxScale={2} label="キャンセル" onPress={close} /></View>
             <View style={stacked ? undefined : { flex: 1 }}><Button maxScale={2} primary label="決定" onPress={() => { onChange(normalizeCategories(draft)); close(); }} /></View>
           </View>

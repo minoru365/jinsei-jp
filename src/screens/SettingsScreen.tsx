@@ -1,12 +1,24 @@
 import React, { useRef, useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
-import { Body, Button, Choice, Heading, Page, Title, useUI } from '../components/Design';
+import { Body, Button, Choice, Heading, Page, Title, useTheme, useUI } from '../components/Design';
+import { palette } from '../components/matcha';
+import { Appearance, COLOR_MODES, COLOR_THEMES } from '../utils/appearance';
 import { AppData, exportBackup, Reminder } from '../utils/model';
 import { selectBackup, shareFile } from '../services/device';
 
-interface Props { data: AppData; notice: string; onReminder: (r: Reminder) => Promise<void>; onRetryNotification: () => void; onRestore: (d: AppData, replace: boolean) => Promise<boolean> }
+interface Props {
+  data: AppData;
+  notice: string;
+  appearance: Appearance;
+  appearanceError: string;
+  onAppearance: (next: Appearance) => void;
+  onReminder: (r: Reminder) => Promise<void>;
+  onRetryNotification: () => void;
+  onRestore: (d: AppData, replace: boolean) => Promise<boolean>;
+}
 
-export default function SettingsScreen({ data, notice, onReminder, onRetryNotification, onRestore }: Props) {
+export default function SettingsScreen({ data, notice, appearance, appearanceError, onAppearance, onReminder, onRetryNotification, onRestore }: Props) {
+  const c = useTheme();
   const s = useUI();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -35,6 +47,26 @@ export default function SettingsScreen({ data, notice, onReminder, onRetryNotifi
 
   return <Page>
     <Title>設定</Title>
+    <View style={s.card}>
+      <Heading>表示</Heading>
+      <Text style={s.eyebrow}>明るさ</Text>
+      <View style={s.row}>
+        {COLOR_MODES.map(o =>
+          <Choice key={o.key} label={o.label} selected={appearance.mode === o.key} onPress={() => onAppearance({ ...appearance, mode: o.key })} />
+        )}
+      </View>
+      <Text style={s.eyebrow}>色合い</Text>
+      <View style={s.row}>
+        {COLOR_THEMES.map(o => {
+          const preview = palette(c.scheme, o.key);
+          const selected = appearance.theme === o.key;
+          return <Choice key={o.key} label={o.label} selected={selected}
+            swatch={{ bg: preview.bg, accent: preview.accent, border: selected ? c.onAccent : c.control }}
+            onPress={() => onAppearance({ ...appearance, theme: o.key })} />;
+        })}
+      </View>
+      {!!appearanceError && <Body muted>{appearanceError}</Body>}
+    </View>
     <View style={s.card}>
       <Heading>節目のお知らせ</Heading>
       <Body>誕生日・記念日・年忌法要など日付の決まった予定を、午前9時にお知らせします。</Body>

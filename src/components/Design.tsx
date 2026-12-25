@@ -2,16 +2,25 @@ import React, { createContext, useContext, useMemo } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
 
 import { IconButton } from '@astryxdesign/react-native';
-import { AstryxProvider, matchaTheme, useAstryx } from '@astryxdesign/react-native/theme';
-import { palette, radius, space, type } from './matcha';
+import { AstryxProvider, useAstryx } from '@astryxdesign/react-native/theme';
+import type { ColorMode, ColorTheme } from '../utils/appearance';
+import { matchaTheme, palette, radius, space, THEME_PALETTES, type } from './matcha';
 
 export const BusyContext = createContext(false);
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  return <AstryxProvider theme={matchaTheme} mode="system">{children}</AstryxProvider>;
+const ThemeNameContext = createContext<ColorTheme>('matcha');
+export function ThemeProvider({ mode = 'system', theme = 'matcha', children }: { mode?: ColorMode; theme?: ColorTheme; children: React.ReactNode }) {
+  const tokens = useMemo(() => theme === 'matcha' ? undefined : {
+    light: { color: { accent: THEME_PALETTES[theme].light.accent, neutral: THEME_PALETTES[theme].light.tint, backgroundBody: THEME_PALETTES[theme].light.bg, backgroundCard: THEME_PALETTES[theme].light.surface } },
+    dark: { color: { accent: THEME_PALETTES[theme].dark.accent, neutral: THEME_PALETTES[theme].dark.tint, backgroundBody: THEME_PALETTES[theme].dark.bg, backgroundCard: THEME_PALETTES[theme].dark.surface } },
+  }, [theme]);
+  return <ThemeNameContext.Provider value={theme}>
+    <AstryxProvider theme={matchaTheme} tokens={tokens} mode={mode}>{children}</AstryxProvider>
+  </ThemeNameContext.Provider>;
 }
 export function useTheme() {
-  const { mode, tokens } = useAstryx();
-  return useMemo(() => palette(mode, tokens.color), [mode, tokens.color]);
+  const { mode } = useAstryx();
+  const theme = useContext(ThemeNameContext);
+  return useMemo(() => palette(mode, theme), [mode, theme]);
 }
 export function useCompactLayout() {
   const { width, fontScale } = useWindowDimensions();
@@ -86,17 +95,22 @@ export function Button({ label, name, glyph, compact = false, onPress, primary =
     {glyph && <Glyph name={glyph} color={color} size={glyph === 'down' ? 8 : 9} />}
   </Pressable>;
 }
-export function Choice({ label, selected, onPress, segment = false }: { label: string; segment?: boolean; selected: boolean; onPress: () => void }) {
+type Swatch = { bg: string; accent: string; border: string };
+export function Choice({ label, selected, onPress, segment = false, swatch }: { label: string; segment?: boolean; selected: boolean; onPress: () => void; swatch?: Swatch }) {
   const c = useTheme(); const busy = useContext(BusyContext); const { width } = useWindowDimensions();
   return <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ selected, disabled: busy }} onPress={onPress}
     style={({ pressed }) => ({
-      minHeight: space.s8, maxWidth: width - space.s3 * 2, flexShrink: 1, justifyContent: 'center',
+      minHeight: space.s8, maxWidth: width - space.s3 * 2, flexShrink: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       borderRadius: radius.full, paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1,
       borderColor: selected ? c.accent : c.control, backgroundColor: selected ? c.accent : c.surface,
       ...(segment && { flexGrow: 1, flexBasis: 0, maxWidth: '100%' as const,
         paddingHorizontal: space.s1, borderColor: 'transparent', backgroundColor: selected ? c.accent : 'transparent' }),
       opacity: pressed ? 0.72 : 1,
     })}>
+    {swatch && <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: swatch.border, backgroundColor: swatch.bg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: swatch.accent }} />
+    </View>}
     <Text style={{ color: selected ? c.onAccent : c.text, flexShrink: 1, textAlign: 'center', fontSize: 17, fontWeight: selected ? '700' : '500' }}>{label}</Text>
   </Pressable>;
 }

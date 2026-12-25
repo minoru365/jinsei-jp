@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Modal, Platform, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Body, Button, Heading, useTheme, useUI } from './Design';
 import { addToDeviceCalendar, openGoogleCalendar, shareFile } from '../services/device';
 import { toCalendarFile } from '../utils/calendarFile';
@@ -17,7 +18,7 @@ const targets: Record<Target, { label: string; detail: string; confirm: string; 
 const available: Target[] = Platform.OS === 'ios' ? ['device', 'google', 'file'] : ['google', 'file'];
 
 export function CalendarAdd({ event }: { event: YearlyEventItem }) {
-  const s = useUI(); const c = useTheme();
+  const s = useUI(); const c = useTheme(); const insets = useSafeAreaInsets();
   // The target outlives `open` so the sheet keeps its text while it fades out.
   const [target, setTarget] = useState<Target>(available[0]); const [open, setOpen] = useState(false);
   const [done, setDone] = useState(''); const [error, setError] = useState('');
@@ -55,7 +56,7 @@ export function CalendarAdd({ event }: { event: YearlyEventItem }) {
       <View accessibilityViewIsModal onAccessibilityEscape={() => setOpen(false)}
         style={{ flex: 1, backgroundColor: '#10180788', justifyContent: 'flex-end' }}>
         <ScrollView style={{ flexGrow: 0, maxHeight: '95%', backgroundColor: c.bg, borderWidth: 1, borderBottomWidth: 0, borderColor: c.border, borderTopLeftRadius: 26, borderTopRightRadius: 26 }}
-          contentContainerStyle={{ padding: 22, paddingBottom: 36, gap: 16 }}>
+          contentContainerStyle={{ padding: 22, paddingBottom: Math.max(36, insets.bottom + 12), gap: 16 }}>
           <Heading>{label}</Heading>
           <View style={s.card}>
             <Heading>{`${event.personName}・${event.label}`}</Heading>

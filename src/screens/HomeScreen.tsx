@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { Body, Button, Choice, Heading, Page, RoundButton, useCompactLayout, useTheme, useUI } from '../components/Design';
 import { Milestone } from '../components/Milestone';
 import { YearWheel } from '../components/YearWheel';
@@ -47,16 +47,14 @@ export default function HomeScreen({ data, now, view, onView, viewYear, onYearCh
     {!!data.people.length && (compact ? <View style={s.row}>{filters}</View> :
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>{filters}</ScrollView>)}
     {next ? <Milestone now={now} event={next} onEvent={onEvent} /> : <Body muted>直近3年に日付の決まった予定はありません。</Body>}
-    <View style={{ gap: 9 }}><View style={[s.row, { justifyContent: 'space-between', minHeight: 48 }]}>
-      <Heading>年の見通し</Heading>
-      {viewYear !== now.getFullYear() && <Button compact label="今年" name="今年に戻る" onPress={() => { onYearChange(now.getFullYear()); onView({ showPast: false }); }} />}
-    </View>
+    <View style={{ gap: 9 }}>
     {stacked && yearButton}
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
       <RoundButton glyph="back" label="前の年" disabled={viewYear <= 1900} onPress={() => onYearChange(viewYear - 1)} />
       {!stacked && <View style={{ flex: 1 }}>{yearButton}</View>}
       <RoundButton glyph="next" label="次の年" disabled={viewYear >= 2399} onPress={() => onYearChange(viewYear + 1)} />
     </View>
+    {viewYear !== now.getFullYear() && <Button compact label="今年に戻る" onPress={() => { onYearChange(now.getFullYear()); onView({ showPast: false }); }} />}
     {editingYear && <YearWheel year={viewYear} onCancel={() => setEditingYear(false)}
       onSelect={year => { onYearChange(year); setEditingYear(false); }} />}
     <View style={stacked ? s.row : { flexDirection: 'row', padding: 4, borderRadius: 999, backgroundColor: c.tint }}>

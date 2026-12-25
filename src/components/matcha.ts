@@ -1,7 +1,7 @@
 import { matchaTheme } from '@astryxdesign/react-native/theme';
+import { palette, THEME_PALETTES, type ColorTheme, type Palette } from '../utils/appearance';
 
-// Matcha uses the same dimensions in both modes. Keep the approved larger
-// Japanese body text and higher-contrast text and field colors.
+// Matcha defines the shared dimensions and round button geometry across all color themes.
 export const { space, radius, font } = matchaTheme.light;
 function heading({ size, leading }: typeof font.heading1) {
   return { fontSize: size, lineHeight: Math.round(size * leading) };
@@ -13,16 +13,5 @@ export const type = {
   heading4: heading(font.heading4),
 };
 
-export function palette(scheme: 'light' | 'dark', color: typeof matchaTheme.light.color) {
-  const dark = scheme === 'dark';
-  return {
-    scheme, bg: color.backgroundBody, surface: color.backgroundCard, accent: color.accent,
-    border: dark ? color.borderEmphasized : color.border,
-    onAccent: dark ? color.backgroundBody : color.backgroundCard,
-    text: dark ? '#f5f6e9' : '#293115',
-    muted: dark ? color.textPrimary : '#505e2a',
-    control: dark ? '#9ba77f' : '#707e46',
-    tint: dark ? '#313922' : '#e1e7ca',
-    danger: dark ? '#ff9393' : '#aa071e',
-  };
-}
+export { matchaTheme, palette, THEME_PALETTES };
+export type { ColorTheme, Palette };

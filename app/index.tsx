@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, BackHandler, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Body, BusyContext, Button, Glyph, Heading, Page, ThemeProvider, Title, useTheme, useUI } from '../src/components/Design';
 import { Anniversary, AnniversaryCategory, AppData, mergeBackup, Person, Reminder, removePerson } from '../src/utils/model';
-import { localStore } from '../src/utils/storage';
+import { Appearance, DEFAULT_APPEARANCE } from '../src/utils/appearance';
+import { appearanceStore, localStore } from '../src/utils/storage';
 import { ageAt, dateString, displayDate, parseDate } from '../src/utils/dates';
 import { buildYearlyEvents, YearlyEventItem } from '../src/utils/yearlyEvents';
 import { requestReminders, syncReminders } from '../src/services/device';
@@ -37,7 +38,32 @@ type Screen =
   | { kind: 'guideTopic'; topic: GuideTopic }
   | { kind: 'event'; event: YearlyEventItem };
 
-export default function App() { return <ThemeProvider><FamilyApp /></ThemeProvider>; }
+export default function App() {
+  const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
+  const [appearanceError, setAppearanceError] = useState('');
+  const appearanceGen = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    void appearanceStore.load().then(saved => {
+      if (active && appearanceGen.current === 0) setAppearance(saved);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const changeAppearance = useCallback((next: Appearance) => {
+    const gen = ++appearanceGen.current;
+    setAppearance(next);
+    void appearanceStore.save(next).then(ok => {
+      if (gen !== appearanceGen.current) return;
+      setAppearanceError(ok ? '' : '保存できないため、今回はこの画面だけに適用します。');
+    });
+  }, []);
+
+  return <ThemeProvider mode={appearance.mode} theme={appearance.theme}>
+    <FamilyApp appearance={appearance} appearanceError={appearanceError} onAppearance={changeAppearance} />
+  </ThemeProvider>;
+}
 
 // Small icons drawn with native views: no additional font or image loading on launch.
 function NavIcon({ tab, color }: { tab: Tab; color: string }) {
@@ -64,7 +90,7 @@ function NavIcon({ tab, color }: { tab: Tab; color: string }) {
   </View>;
 }
 
-function FamilyApp() {
+function FamilyApp({ appearance, appearanceError, onAppearance }: { appearance: Appearance; appearanceError: string; onAppearance: (next: Appearance) => void }) {
   const { height, width, fontScale } = useWindowDimensions();
   const effectiveWidth = width / fontScale;
   const compactTabs = effectiveWidth < 330;
@@ -218,23 +244,25 @@ function FamilyApp() {
         onDeleteAnniversary={() => deleteAnniversary(event)}
         onOpenGuide={topic => push({ kind: 'guideTopic', topic })} />;
     }
-    if (screen.kind === 'settings') return <SettingsScreen data={data} notice={notice} onReminder={changeReminder} onRetryNotification={() => void updateNotifications(data)} onRestore={async (incoming, replace) => commit(current => replace ? { ...incoming, reminder: 'off' } : mergeBackup(current, incoming))} />;
+    if (screen.kind === 'settings') return <SettingsScreen data={data} notice={notice} appearance={appearance} appearanceError={appearanceError} onAppearance={onAppearance} onReminder={changeReminder} onRetryNotification={() => void updateNotifications(data)} onRestore={async (incoming, replace) => commit(current => replace ? { ...incoming, reminder: 'off' } : mergeBackup(current, incoming))} />;
     return <Page bar={{ glyph: 'back', onPress: back }}><Title>予定が見つかりません</Title></Page>;
   }
 
+  const insets = useSafeAreaInsets();
   const form = screen.kind === 'personForm' || screen.kind === 'anniversaryForm';
+  const showTabs = !!data && !form;
   const activeTab = stack[0].kind;
 
-  return <BusyContext.Provider value={busy}><SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}><StatusBar style={c.scheme === 'dark' ? 'light' : 'dark'} />
+  return <BusyContext.Provider value={busy}><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.bg }}><StatusBar style={c.scheme === 'dark' ? 'light' : 'dark'} />
     {(!!saveError || (notifyError && data)) && <ScrollView style={{ flexGrow: 0, maxHeight: Math.min(160, height * 0.25) }}>
       {!!saveError && <View style={{ padding: 16, backgroundColor: c.surface }}><Text accessibilityRole="alert" style={s.error}>{saveError}</Text></View>}
       {notifyError && data && <Pressable accessibilityRole="button" onPress={() => openTab('settings')} style={{ minHeight: 44, padding: 12, backgroundColor: c.tint, flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text style={[s.muted, { flex: 1 }]}>通知を更新できませんでした。設定で確認してください。</Text><Glyph name="next" color={c.accent} /></Pressable>}
     </ScrollView>}
     {busy && data && <Text accessibilityLiveRegion="polite" style={{ ...s.muted, paddingHorizontal: 22 }}>保存中です…</Text>}
-    <View style={{ flex: 1, pointerEvents: busy && data ? 'none' : 'auto' }} accessibilityElementsHidden={busy && !!data} importantForAccessibility={busy && data ? 'no-hide-descendants' : 'auto'}>{content()}</View>
-    {data && !form && <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.surface }}>
+    <View style={{ flex: 1, paddingBottom: showTabs ? 0 : insets.bottom, pointerEvents: busy && data ? 'none' : 'auto' }} accessibilityElementsHidden={busy && !!data} importantForAccessibility={busy && data ? 'no-hide-descendants' : 'auto'}>{content()}</View>
+    {showTabs && <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.surface, paddingBottom: insets.bottom }}>
       {TABS.map(tab => <Pressable key={tab.key} disabled={busy} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: activeTab === tab.key, disabled: busy }}
-        onPress={() => openTab(tab.key)} style={{ flex: 1, minHeight: 74, paddingVertical: 9, paddingHorizontal: 2, alignItems: 'center', gap: 5 }}>
+        onPress={() => openTab(tab.key)} style={{ flex: 1, minHeight: insets.bottom > 0 ? 64 : 74, paddingTop: 9, paddingBottom: insets.bottom > 0 ? 4 : 9, paddingHorizontal: 2, alignItems: 'center', gap: 5 }}>
         <View style={{ paddingHorizontal: compactTabs ? 12 : 16, paddingVertical: 3, borderRadius: 24, backgroundColor: activeTab === tab.key ? c.tint : 'transparent' }}>
           <NavIcon tab={tab.key} color={activeTab === tab.key ? c.accent : c.muted} />
         </View>
