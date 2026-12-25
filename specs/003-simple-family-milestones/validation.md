@@ -141,3 +141,11 @@ plan.mdの事前チェックに対して、対象ファイル範囲、失敗時�
 - 未確認：iPhone実機、VoiceOver、実際の高齢者による操作、古い記録が入った端末での実際の更新。TestFlightビルドは未実施。
 - 利用者レビュー：2026-12-25、上記の体験版（`1e7c49c4`）を承認。
 - TestFlight提出（2026-12-25）：`4e9c3a0` をコミットし、`1.4.0 (15)` をEASビルド（FINISHED）およびApp Store Connectへアップロード済み（詳細は [testflight.md](testflight.md)）。Apple側処理・TestFlight配信可能・iPhone実機確認は未確認。push・App Store一般公開は未実施。
+
+### 実機確認の修正・設定の配色選択（2026-12-25）
+
+1.4.0（15）の実機画面で確認されたタブバー下の隙間とホーム見出し行の整理、および設定の「表示」（明るさ3種・色合い5テーマ）を追加（`d5305e7`）。
+
+- 表示設定は家族データ（`jinsei_people`）と分離した専用キー（`jinsei_appearance`）に固定値のみ保存。不正値・読込失敗時は既定（端末に合わせる／抹茶）へ戻し、保存失敗時はその場適用＋案内表示。Astryxの `matchaTheme` 形状を維持し `tokens` 上書きで色のみ切替。
+- 型検査0エラー、テスト51件（表示設定の保存分離・直列化・フォールバック・全5テーマ×明暗のWCAG AAコントラスト検査を追加）、iOS向けHermes書き出し、ブラウザ25シナリオ＋iPhone下部セーフエリア（34pt）再現・全5テーマ×明暗の目視確認がすべてPASS。
+- TestFlight提出（2026-12-25）：`1.4.0 (16)` をEASビルド（FINISHED、読み戻し照合済み）およびApp Store Connectへアップロード済み（詳細は [testflight.md](testflight.md)）。Apple側処理・TestFlight配信可能・iPhone実機再確認は未確認。push・App Store一般公開は未実施。

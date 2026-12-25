@@ -1,4 +1,17 @@
-# TestFlight提出 — 1.4.0（15）
+# TestFlight提出 — 1.4.0（16）
+
+2026-12-25。1.4.0（15）の実機画面フィードバックを受けて、下部タブバーのセーフエリア修正・ホーム整理・設定の配色選択（`d5305e7`）をコミットし、利用者の明示指示によりiOSのEASビルドとTestFlight提出を実行。push・App Store審査提出・一般公開は対象外。author: antigravity
+
+- 対象内容：
+  - 下部タブバーの下セーフエリア対応（画面最下端の背景色帯を解消）と下部シートの下余白調整。
+  - ホームの「年の見通し」見出し行を削除し、別年表示時のみ年選択のすぐ下に「今年に戻る」を配置。
+  - 設定に「表示」カードを追加（明るさ：端末に合わせる／ライト／ダーク、色合い：抹茶／石／シンプル／ブラウン／バター。家族データとは別キー `jinsei_appearance` に保存し、全5テーマ×明暗で丸型ボタンとWCAG AAコントラスト5.5:1以上を確認）。
+- 事前確認：型検査（0エラー）、自動テスト51件、依存整合、iOS向けHermes書き出し、ブラウザ25シナリオ＋iPhone下部セーフエリア（34pt）再現・全5テーマ×明暗の目視確認、コミットメール（GitHub noreply）、秘密情報・個人情報の非混入を確認。リモート採番は15から16へ自動加算。
+- [iOSビルド](https://expo.dev/accounts/minoru365/projects/jinsei-jp/builds/34650583-9c9e-4721-a963-76af883a9d32) はFINISHED。`eas build:view` および `eas build:version:get` の読み戻しで `1.4.0 (16)`、SDK 58.0.0、STORE配布用IPA、プロジェクト `jinsei-jp`、コミット `d5305e7` の一致を確認し、このビルドIDを指定した。
+- [TestFlight提出](https://expo.dev/accounts/minoru365/projects/jinsei-jp/submissions/b6b2ecf4-424c-4e8e-9733-291a762b0c1d) はアップロード完了（既存ASC ID `6761658727`）。Apple側の処理完了・TestFlight利用可能通知・実機確認は未確認。
+- 実機で確認する項目：最下部のタブバーとホームインジケータ周りの収まり、設定の「表示」（明暗3種・色合い5テーマの切替、ステータスバー文字色、再起動後の保持）、ホームの別年移動と「今年に戻る」、絞り込み・通知・カレンダー追加・知恵袋リンク・VoiceOver。
+
+## 旧版のTestFlight提出 — 1.4.0（15）
 
 2026-12-25。利用者の明示指示により、`003-simple-family-milestones` ブランチのアプリ・仕様変更（`4e9c3a0`）をコミットし、iOSのEASビルドとTestFlight提出を実行。push・App Store審査提出・一般公開は対象外。author: antigravity
 
